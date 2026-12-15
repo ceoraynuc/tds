@@ -4,9 +4,12 @@
   "version": "0.1.0",
   "description": "The Delegate Suite: Model UN platform (static prototype)",
   "scripts": {
-    "build": "echo \"Static site: nothing to build\"",
     "start": "serve . -l tcp://0.0.0.0:${PORT:-3000}"
   },
-  "engines": { "node": ">=20" },
-  "dependencies": { "serve": "^14.2.4" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  }
 }

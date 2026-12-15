@@ -6,7 +6,7 @@
 |---|---|---|
 | **Vercel** | Add New → Project → import `ceoraynuc/tds` | none (already live: https://tds-two-zeta.vercel.app) |
 | **Netlify** | Import from Git | none (publish directory = repo root) |
-| **Railway** | New Project → Deploy from GitHub repo | none: `npm start` serves the folder on `$PORT`. Settings → Networking → Generate Domain |
+| **Railway** | New Project → Deploy from GitHub repo | none: no build step; `npm start` serves the folder on `$PORT`. Settings → Networking → Generate Domain |
 | **Wasmer** | Deploy → Import from GitHub | none (`package.json` at the root; `Staticfile` says `root: .`) |
 | **GitHub Pages** | Settings → Pages → Deploy from branch `main` / root | — |
 
