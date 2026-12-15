@@ -12,3 +12,9 @@
 
 Local: `npm install && npm start` → http://localhost:3000
 The full-stack version (Next.js + Postgres, see `backend/ARCHITECTURE.md`) is not built yet; it will need a database on the host.
+
+## SEO and Google
+- `index.html` head: title, description, canonical, Open Graph + X card (`og.jpg`, a real screenshot), icons, JSON-LD (`WebSite` + `WebApplication`), and a hidden page heading.
+- `robots.txt` + `sitemap.xml` at the root.
+- These use **https://tds-two-zeta.vercel.app**. On another host or a custom domain, replace that address in `index.html`, `robots.txt` and `sitemap.xml` (search and replace).
+- After hosting: Google Search Console → add the site → verify → submit `sitemap.xml` → request indexing.
