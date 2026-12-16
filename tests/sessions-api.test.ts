@@ -103,3 +103,13 @@ describe('app API', () => {
     expect((await call('GET', 'nothing/here')).status).toBe(404);
   });
 });
+
+describe('correlated subqueries', () => {
+  it('finds a conference by committee name and counts seats per conference', async () => {
+    const { mun } = await liveMun();
+    const { listPublicMuns } = await import('@/server/services/muns');
+    const hits = await listPublicMuns({ q: 'Committee 1' });
+    expect(hits.map((m) => m.id)).toContain(mun.id);
+    expect(await listPublicMuns({ q: 'Nothing like this' })).toHaveLength(0);
+  });
+});

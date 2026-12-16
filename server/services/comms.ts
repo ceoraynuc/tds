@@ -192,7 +192,7 @@ export async function updateComplaint(a: Actor, id: string, v: { status?: 'queue
 export async function unreadThreads(a: Actor) {
   const db = getDb();
   const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(t.threadMembers)
-    .where(and(eq(t.threadMembers.userId, a.id), sql`EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = ${t.threadMembers.threadId} AND m.sender_id IS DISTINCT FROM ${a.id} AND (${t.threadMembers.lastReadAt} IS NULL OR m.created_at > ${t.threadMembers.lastReadAt}))`));
+    .where(and(eq(t.threadMembers.userId, a.id), sql`EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = thread_members.thread_id AND m.sender_id IS DISTINCT FROM ${a.id} AND (thread_members.last_read_at IS NULL OR m.created_at > thread_members.last_read_at))`));
   void or; void isNull; void gt;
   return r?.n ?? 0;
 }

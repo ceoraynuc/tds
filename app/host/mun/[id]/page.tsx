@@ -19,7 +19,7 @@ export default async function MunOverview({ params }: { params: Promise<{ id: st
   const [d] = await decorate([mun]);
   const [{ present }] = await db.select({ present: sql<number>`count(*)::int` }).from(t.seats).innerJoin(t.registrations, eq(t.registrations.id, t.seats.registrationId)).where(and(eq(t.seats.munId, id), eq(t.registrations.status, 'confirmed'), sql`${t.seats.checkedInAt} IS NOT NULL`));
   const money = perms.includes('payments') ? await munMoney(id) : null;
-  const comms = await db.select({ code: t.committees.code, name: t.committees.name, seats: sql<number>`(SELECT count(*)::int FROM portfolios p WHERE p.committee_id = ${t.committees.id})`, taken: sql<number>`(SELECT count(*)::int FROM portfolios p JOIN seats s ON s.portfolio_id = p.id JOIN registrations r ON r.id = s.registration_id AND r.status = 'confirmed' WHERE p.committee_id = ${t.committees.id})` }).from(t.committees).where(eq(t.committees.munId, id)).orderBy(t.committees.sort);
+  const comms = await db.select({ code: t.committees.code, name: t.committees.name, seats: sql<number>`(SELECT count(*)::int FROM portfolios p WHERE p.committee_id = committees.id)`, taken: sql<number>`(SELECT count(*)::int FROM portfolios p JOIN seats s ON s.portfolio_id = p.id JOIN registrations r ON r.id = s.registration_id AND r.status = 'confirmed' WHERE p.committee_id = committees.id)` }).from(t.committees).where(eq(t.committees.munId, id)).orderBy(t.committees.sort);
   const sold = d.seatsTotal - d.seatsLeft;
   const canSubmit = owner && ['draft', 'revision'].includes(mun.status);
   return (

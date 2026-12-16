@@ -398,7 +398,7 @@ export async function listPublicMuns(f: MunFilters = {}) {
   if (f.q?.trim()) {
     const q = `%${f.q.trim()}%`;
     conds.push(or(ilike(t.muns.name, q), ilike(t.muns.city, q), ilike(t.muns.venue, q),
-      sql`EXISTS (SELECT 1 FROM committees c WHERE c.mun_id = ${t.muns.id} AND (c.name ILIKE ${q} OR c.code ILIKE ${q}))`)!);
+      sql`EXISTS (SELECT 1 FROM committees c WHERE c.mun_id = muns.id AND (c.name ILIKE ${q} OR c.code ILIKE ${q}))`)!);
   }
   if (f.city) conds.push(eq(t.muns.city, f.city));
   if (f.month && /^\d{4}-\d{2}$/.test(f.month)) conds.push(sql`to_char(${t.muns.startsOn}, 'YYYY-MM') = ${f.month}`);
@@ -441,7 +441,7 @@ export async function getMunBySlug(slug: string, viewer?: Actor | null) {
   }
   const [d] = await decorate([m]);
   const comms = await db.select().from(t.committees).where(eq(t.committees.munId, m.id)).orderBy(asc(t.committees.sort));
-  const ports = comms.length ? await db.select({ id: t.portfolios.id, committeeId: t.portfolios.committeeId, name: t.portfolios.name, taken: sql<boolean>`EXISTS (SELECT 1 FROM seats s WHERE s.portfolio_id = ${t.portfolios.id})` }).from(t.portfolios).where(inArray(t.portfolios.committeeId, comms.map((c) => c.id))) : [];
+  const ports = comms.length ? await db.select({ id: t.portfolios.id, committeeId: t.portfolios.committeeId, name: t.portfolios.name, taken: sql<boolean>`EXISTS (SELECT 1 FROM seats s WHERE s.portfolio_id = portfolios.id)` }).from(t.portfolios).where(inArray(t.portfolios.committeeId, comms.map((c) => c.id))) : [];
   const schedule = await db.select().from(t.munSchedule).where(eq(t.munSchedule.munId, m.id)).orderBy(asc(t.munSchedule.day), asc(t.munSchedule.startsAt));
   const [host] = await db.select({ name: t.users.name, institution: t.users.institution, cnicStatus: t.users.cnicStatus }).from(t.users).where(eq(t.users.id, m.hostId));
   const reviews = await db.select({ id: t.reviews.id, stars: t.reviews.stars, body: t.reviews.body, createdAt: t.reviews.createdAt, name: t.users.name }).from(t.reviews).innerJoin(t.users, eq(t.users.id, t.reviews.userId)).where(eq(t.reviews.munId, m.id)).orderBy(desc(t.reviews.createdAt)).limit(20);
