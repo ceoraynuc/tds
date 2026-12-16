@@ -14,5 +14,6 @@ export async function sandboxDecide(ref: string, state: GatewayState, back?: str
   await db.update(t.sandboxGatewayTxns).set({ state, updatedAt: new Date() }).where(eq(t.sandboxGatewayTxns.ref, ref));
   const body = JSON.stringify({ ref, state, amount: x.amount });
   await handleGatewayCallback(body, sandboxSign(body));
-  redirect(back === 'app' ? `/pay/${x.paymentId}?from=app` : `/pay/${x.paymentId}`);
+  // The phone app opens this page in an auth browser session and closes it when it sees its own scheme.
+  redirect(back === 'app' ? `tds://payment/${x.paymentId}` : `/pay/${x.paymentId}`);
 }
