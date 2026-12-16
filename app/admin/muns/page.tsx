@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireActor } from '@/lib/auth';
 import { adminMuns } from '@/server/services/admin';
+import { getSettings } from '@/server/services/base';
 import { PageHead, Pill, Empty, Note } from '@/components/ui';
 import { ActionForm, Submit } from '@/components/forms';
 import { decideMunAction, percentagesAction, decideChangeAction } from '@/app/actions/admin';
@@ -12,7 +13,7 @@ const FILTERS = [['pending', 'In review'], ['accepted', 'Live'], ['revision', 'C
 export default async function AdminMuns({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const a = await requireActor(['admin']);
   const status = (await searchParams).status ?? 'pending';
-  const { muns, changes, counts } = await adminMuns(a, status);
+  const [{ muns, changes, counts }, s] = await Promise.all([adminMuns(a, status), getSettings()]);
   return (
     <div className="stack">
       <PageHead title="Conferences" sub="Review new conferences, set their fees and answer change requests." />
@@ -39,9 +40,9 @@ export default async function AdminMuns({ searchParams }: { searchParams: Promis
       {muns.length ? (
         <div className="mun-rows">
           {muns.map((m) => (
-            <article key={m.id} className="mun-row panel" data-accent={m.accent ?? 'jade'}>
-              <div className="side-plate"><span>{placardCode(m.name)}</span></div>
-              <div className="grow stack-sm">
+            <article key={m.id} className="mun-row panel admin-mun" data-accent={m.accent ?? 'jade'}>
+              <div className="placard-plate"><span className="placard-code">{placardCode(m.name)}</span></div>
+              <div className="grow stack-sm admin-mun-body">
                 <div className="row"><h3 className="grow"><Link href={`/muns/${m.slug}`}>{m.name}</Link></h3><Pill s={m.status} /></div>
                 <p className="small muted">{m.city} · {dateRange(m.startsOn, m.endsOn)} · {rs(m.fee)} a seat · {m.seatsTotal} seats · host {m.host?.name}{' '}
                   {m.host?.cnicStatus === 'verified' ? <span className="ok-text">CNIC verified</span> : <span className="warn-text">CNIC not verified</span>}</p>
@@ -49,14 +50,14 @@ export default async function AdminMuns({ searchParams }: { searchParams: Promis
                 {m.status === 'pending' && m.host?.cnicStatus !== 'verified' && <Note tone="warn">Verify the host&apos;s CNIC before you accept this conference.</Note>}
                 <div className="row">
                   {m.status !== 'accepted' && m.status !== 'completed' && (
-                    <details className="menu-pop">
-                      <summary className="btn btn-quiet btn-sm">Fees: {m.feePct ?? 'default'}% + {m.ambPct ?? 'default'}%</summary>
-                      <ActionForm action={percentagesAction} className="form-grid">
+                    <details className="menu">
+                      <summary className="btn btn-quiet btn-sm">Fees: {m.feePct ?? s.platformPct}% platform, {m.ambassadorId ? `${m.ambPct ?? s.ambPct}%` : 'no'} ambassador</summary>
+                      <div className="menu-pop wide"><ActionForm action={percentagesAction} className="stack-sm">
                         <input type="hidden" name="munId" value={m.id} />
-                        <label className="field"><span>Platform %</span><input className="input num" type="number" step="0.5" name="feePct" defaultValue={m.feePct ?? 8} /></label>
-                        <label className="field"><span>Ambassador %</span><input className="input num" type="number" step="0.5" name="ambPct" defaultValue={m.ambPct ?? (m.ambassadorId ? 3 : 0)} /></label>
+                        <label className="field"><span>Platform %</span><input className="input num" type="number" step="0.5" name="feePct" defaultValue={m.feePct ?? s.platformPct} /></label>
+                        <label className="field"><span>Ambassador %</span><input className="input num" type="number" step="0.5" name="ambPct" defaultValue={m.ambPct ?? (m.ambassadorId ? s.ambPct : 0)} /></label>
                         <Submit className="btn btn-primary btn-sm">Save fees</Submit>
-                      </ActionForm>
+                      </ActionForm></div>
                     </details>
                   )}
                   {m.status === 'pending' && (

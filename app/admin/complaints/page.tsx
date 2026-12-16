@@ -32,8 +32,8 @@ export default async function Complaints() {
               <select className="input input-sm" name="status" defaultValue="" aria-label="Status">
                 <option value="">Keep status</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option>
               </select>
-              <details className="menu-pop"><summary className="btn btn-quiet btn-sm">Assign</summary>
-                <div className="stack-sm"><input type="hidden" name="assigning" value="1" />
+              <details className="menu"><summary className="btn btn-quiet btn-sm">Assign</summary>
+                <div className="menu-pop stack-sm"><input type="hidden" name="assigning" value="1" />
                   {staff.map((s) => <label key={s.id} className="row small"><input type="checkbox" name="assignTo" value={s.id} defaultChecked={assignees.some((x) => x.id === s.id)} />{s.name}</label>)}</div>
               </details>
               <span className="grow" />
