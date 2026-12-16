@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import { getDb } from '@/server/db';
+import * as t from '@/server/db/schema';
 import { createSession, destroySession } from '@/server/auth/session';
 import { verifyPasswordLogin } from '@/server/services/accounts';
 import { listPublicMuns, getMunBySlug, toggleSaved, savedMuns, hostMuns, cities } from '@/server/services/muns';
@@ -40,8 +43,8 @@ async function handle(req: Request, path: string[]) {
     }
     case 'GET me': {
       const a = await need();
-      const [n, threads] = await Promise.all([unreadCount(a), unreadThreads(a)]);
-      return { user: user(a), unread: { notifications: n, messages: threads }, isTeam: a.role === 'host' || (await hostMuns(a)).length > 0 };
+      const [n, threads, [u]] = await Promise.all([unreadCount(a), unreadThreads(a), getDb().select({ phone: t.users.phone, institution: t.users.institution, city: t.users.city }).from(t.users).where(eq(t.users.id, a.id))]);
+      return { user: { ...user(a), ...u }, unread: { notifications: n, messages: threads }, isTeam: a.role === 'host' || (await hostMuns(a)).length > 0 };
     }
     case 'GET muns': {
       const sort = url.searchParams.get('sort');
@@ -51,7 +54,7 @@ async function handle(req: Request, path: string[]) {
     case 'GET muns/:': {
       const m = await getMunBySlug(a1, await currentActor());
       if (!m) fail('Conference not found.', 'not_found', 404);
-      return { mun: { ...slimMun(m!), about: m!.about, host: m!.host?.name, committees: m!.committees.map((c) => ({ id: c.id, code: c.code, name: c.name, topic: c.topic, seats: c.seats, free: c.free })), schedule: m!.schedule, reviews: m!.reviews.slice(0, 5), saved: 'saved' in m! ? m!.saved : false } };
+      return { mun: { ...slimMun(m!), about: m!.about, host: m!.host?.name, committees: m!.committees.map((c) => ({ id: c.id, code: c.code, name: c.name, topic: c.topic, seats: c.seats, free: c.free })), schedule: m!.schedule, reviews: m!.reviews.slice(0, 5), delegationMin: m!.delegationMin, delegationMax: m!.delegationMax, saved: 'saved' in m! ? m!.saved : false } };
     }
     case 'POST muns/:/save': return { saved: await toggleSaved(await need(), a1) };
     case 'GET saved': return { muns: (await savedMuns(await need())).map(slimMun) };

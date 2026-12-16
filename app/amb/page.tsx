@@ -48,7 +48,7 @@ export default async function Amb() {
             <div className="stack"><h3>Payouts</h3>{payouts.length ? payouts.map((p) => <div key={p.id} className="row"><span className="grow">{day(p.paidAt)} · {p.method}</span><b className="num">{rs(p.net)}</b></div>) : <p className="muted small">Paid after the conference ends.</p>}</div>
           </div>
         </section>
-      )) : <Empty title="Register your first conference" action={<Link href="/amb/register" className="btn btn-primary">Register a conference</Link>}>Bring a school or society's MUN onto TDS and earn a share of every registration.</Empty>}
+      )) : <Empty title="Register your first conference" action={<Link href="/amb/register" className="btn btn-primary">Register a conference</Link>}>Bring a school or society&apos;s MUN onto TDS and earn a share of every registration.</Empty>}
     </>
   );
 }

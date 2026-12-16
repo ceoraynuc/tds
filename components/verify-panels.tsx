@@ -1,7 +1,7 @@
 import { eq, desc } from 'drizzle-orm';
 import { getDb } from '@/server/db';
 import * as t from '@/server/db/schema';
-import { PageHead, Pill } from '@/components/ui';
+import { Pill } from '@/components/ui';
 import { ActionForm, Submit } from '@/components/forms';
 import { PhoneVerify } from '@/components/phone-verify';
 import { cnicAction, bankAction } from '@/app/actions/me';
