@@ -78,7 +78,7 @@ export const registrationInput = z.object({
   referralCode: z.string().trim().max(20).optional(),
   method: z.enum(PAYMENT_METHODS),
   idempotencyKey: z.string().min(16).max(80),
-  agree: z.literal(true, { errorMap: () => ({ message: 'Accept the terms to continue' }) }),
+  agree: z.literal(true, { error: 'Accept the terms to continue' }),
 });
 export type RegistrationInput = z.input<typeof registrationInput>;
 
