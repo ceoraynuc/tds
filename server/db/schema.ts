@@ -437,3 +437,13 @@ export type User = typeof users.$inferSelect;
 export type Mun = typeof muns.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
 export type Seat = typeof seats.$inferSelect;
+
+export const sessions = pgTable('sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  userAgent: text('user_agent'),
+  ip: inet('ip'),
+  expiresAt: ts('expires_at').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});

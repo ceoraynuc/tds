@@ -1,0 +1,72 @@
+name: Phone app builds
+
+# Builds an installable Android APK and an iOS simulator app on GitHub's own
+# runners, with no Expo or store account needed. Store builds use EAS (see mobile/README.md).
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: Address of the TDS website the app talks to
+        required: true
+        default: https://tds.example.com
+  push:
+    branches: [main]
+    paths: [mobile/**]
+
+env:
+  EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.TDS_API_URL || 'https://tds.example.com' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build release APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tds-android-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+
+  ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - name: Build for the iOS simulator
+        working-directory: mobile/ios
+        run: |
+          xcodebuild -workspace TDS.xcworkspace -scheme TDS -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -50
+      - name: Zip the app
+        working-directory: mobile/ios/build/Build/Products/Release-iphonesimulator
+        run: zip -r "$GITHUB_WORKSPACE/TDS-simulator.zip" TDS.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tds-ios-simulator
+          path: TDS-simulator.zip

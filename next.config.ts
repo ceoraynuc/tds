@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'bcryptjs', 'pdf-lib', 'qrcode'],
   poweredByHeader: false,
+  devIndicators: false,
   async headers() {
     return [{
       source: '/(.*)',

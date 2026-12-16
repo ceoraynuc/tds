@@ -78,7 +78,7 @@ export const registrationInput = z.object({
   referralCode: z.string().trim().max(20).optional(),
   method: z.enum(PAYMENT_METHODS),
   idempotencyKey: z.string().min(16).max(80),
-  agree: z.literal(true, { errorMap: () => ({ message: 'Accept the terms to continue' }) }),
+  agree: z.literal(true, { error: 'Accept the terms to continue' }),
 });
 export type RegistrationInput = z.input<typeof registrationInput>;
 
@@ -283,7 +283,7 @@ export async function reconcilePayments(staleMinutes = HOLD_MINUTES) {
   }
   const expired = await db.update(t.registrations).set({ status: 'cancelled' })
     .where(and(eq(t.registrations.status, 'pending'), lt(t.registrations.holdExpiresAt, new Date()),
-      sql`NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id = ${t.registrations.id} AND p.status IN ('paid','pending'))`))
+      sql`NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id = registrations.id AND p.status IN ('paid','pending'))`))
     .returning({ id: t.registrations.id });
   return { changed, expiredHolds: expired.length };
 }
@@ -320,7 +320,7 @@ export async function allotRegistration(tx: Tx, registrationId: string) {
   for (const s of seats) {
     const prefs = await tx.select().from(t.committeePreferences).where(and(eq(t.committeePreferences.registrationId, registrationId), eq(t.committeePreferences.seatIndex, s.seatIndex)));
     const free = (committeeIds: string[] | null) => tx.select({ id: t.portfolios.id }).from(t.portfolios).innerJoin(t.committees, eq(t.committees.id, t.portfolios.committeeId))
-      .where(and(eq(t.committees.munId, s.munId), committeeIds ? inArray(t.portfolios.committeeId, committeeIds) : undefined, sql`NOT EXISTS (SELECT 1 FROM seats x WHERE x.portfolio_id = ${t.portfolios.id})`));
+      .where(and(eq(t.committees.munId, s.munId), committeeIds ? inArray(t.portfolios.committeeId, committeeIds) : undefined, sql`NOT EXISTS (SELECT 1 FROM seats x WHERE x.portfolio_id = portfolios.id)`));
     let pool = prefs.length ? await free(prefs.map((p) => p.committeeId)) : [];
     let fallback = false;
     if (!pool.length) { pool = await free(null); fallback = true; }

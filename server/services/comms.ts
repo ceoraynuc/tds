@@ -36,9 +36,9 @@ export async function listThreads(a: Actor, opts: { munId?: string; support?: bo
   if (!ids.length) return [];
   const rows = await db.select({
     th: t.threads,
-    last: sql<string | null>`(SELECT body FROM messages m WHERE m.thread_id = ${t.threads.id} ORDER BY m.created_at DESC LIMIT 1)`,
-    lastAt: sql<Date | null>`(SELECT max(created_at) FROM messages m WHERE m.thread_id = ${t.threads.id})`,
-    readAt: sql<Date | null>`(SELECT last_read_at FROM thread_members tm WHERE tm.thread_id = ${t.threads.id} AND tm.user_id = ${a.id})`,
+    last: sql<string | null>`(SELECT body FROM messages m WHERE m.thread_id = threads.id ORDER BY m.created_at DESC LIMIT 1)`,
+    lastAt: sql<Date | null>`(SELECT max(created_at) FROM messages m WHERE m.thread_id = threads.id)`,
+    readAt: sql<Date | null>`(SELECT last_read_at FROM thread_members tm WHERE tm.thread_id = threads.id AND tm.user_id = ${a.id})`,
   }).from(t.threads).where(inArray(t.threads.id, ids));
   return rows.map((r) => ({ ...r.th, last: r.last, lastAt: r.lastAt ? new Date(r.lastAt) : r.th.createdAt, unread: !!r.lastAt && (!r.readAt || new Date(r.readAt) < new Date(r.lastAt)) }))
     .sort((x, y) => +y.lastAt - +x.lastAt);
@@ -192,7 +192,7 @@ export async function updateComplaint(a: Actor, id: string, v: { status?: 'queue
 export async function unreadThreads(a: Actor) {
   const db = getDb();
   const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(t.threadMembers)
-    .where(and(eq(t.threadMembers.userId, a.id), sql`EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = ${t.threadMembers.threadId} AND m.sender_id IS DISTINCT FROM ${a.id} AND (${t.threadMembers.lastReadAt} IS NULL OR m.created_at > ${t.threadMembers.lastReadAt}))`));
+    .where(and(eq(t.threadMembers.userId, a.id), sql`EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = thread_members.thread_id AND m.sender_id IS DISTINCT FROM ${a.id} AND (thread_members.last_read_at IS NULL OR m.created_at > thread_members.last_read_at))`));
   void or; void isNull; void gt;
   return r?.n ?? 0;
 }
